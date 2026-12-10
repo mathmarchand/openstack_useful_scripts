@@ -11,9 +11,10 @@ sudo neutron-ovn-db-sync-util --config-file /etc/neutron/neutron.conf.copy --con
 ## Northbound
 export nbdb=$(juju status -m openstack | grep idle | grep  "leader:.*ovnnb_db" | awk '{print $1}' | sed s/'*'//g)
 juju run ${nbdb} pause
-juju ssh ${nbdb} "sudo tar -czvf /tmp/ovnnb_db.tar.gz -C /var/lib/ovn/ ovnnb_db.db"
+juju ssh ${nbdb} "sudo ovsdb-client backup unix:/var/run/ovn/ovnnb_db.sock OVN_Northbound > /tmp/ovnnb_backup.db"
+juju ssh ${nbdb} "sudo gzip -9 /tmp/ovnnb_backup.db"
 juju run ${nbdb} resume
-juju scp ${nbdb}:/tmp/ovnnb_db.tar.gz .
+juju scp ${nbdb}:/tmp/ovnnb_backup.db.gz .
 
 ## Southbound
 export sbdb=$(juju status -m openstack | grep idle | grep  "leader:.*ovnsb_db" | awk '{print $1}' | sed s/'*'//g)
