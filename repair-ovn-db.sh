@@ -16,14 +16,6 @@ juju ssh ${nbdb} "sudo gzip -9 /tmp/ovnnb_backup.db"
 juju run ${nbdb} resume
 juju scp ${nbdb}:/tmp/ovnnb_backup.db.gz .
 
-## Southbound
-export sbdb=$(juju status -m openstack | grep idle | grep  "leader:.*ovnsb_db" | awk '{print $1}' | sed s/'*'//g)
-echo $sbdb
-juju run ${sbdb} pause
-juju ssh ${sbdb} "sudo tar -czvf /tmp/ovnsb_db.tar.gz -C /var/lib/ovn/ ovnsb_db.db"
-juju run ${sbdb} resume
-juju scp ${sbdb}:/tmp/ovnsb_db.tar.gz .
-
 # Stop Neutron server
 juju exec -a neutron-api -- sudo systemctl stop neutron-server
 
